@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* Deux largeurs nommées pour tout le code : téléphone (moins de 900 px) et PC (900 px et plus). */
+@custom-variant tel (@media (width < 900px));
+@custom-variant pc (@media (width >= 900px));
+
+@theme {
+  --font-sans: "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-accent: #F27D26;
+  /* Gris secondaire éclairci : au moins 4,5:1 sur zinc-950, 900 et 800 (WCAG AA). zinc-400 (#9f9fa9) dépasse déjà 5,7:1. */
+  --color-zinc-500: #8e8e98;
+}
+
+html, body, #root { height: 100%; }
+#root { height: 100dvh; height: var(--psp-h, 100dvh); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+/* PWA : respecte l'encoche et la barre de gestes */
+.psp-hdr { padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); }
+.psp-sheet { padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { background: #09090b; color: #e4e4e7; font-family: var(--font-sans); font-size: 13px; }
+:focus-visible { outline: 2px solid #F27D26; outline-offset: 2px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+
+@keyframes psp-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.psp-sheet { animation: psp-up 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .psp-sheet { animation: none; } }
+
+/* Barre de navigation du bas (< 900 px) : réserve la place sous le contenu et décale toasts et feuilles */
+:root { --psp-bar: 0px; }
+@media (max-width: 899px) { :root { --psp-bar: calc(56px + env(safe-area-inset-bottom, 0px)); } }
+/* Paysage (peu de hauteur) : barre du bas compacte, icône et libellé côte à côte */
+@media (max-width: 899px) and (max-height: 500px) { :root { --psp-bar: calc(44px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .psp-hdr { transition: none !important; } }
+
+@keyframes psp-fade { from { opacity: 0; } to { opacity: 1; } }
+.psp-info { animation: psp-fade 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) { .psp-info { animation: none; } }
+
+/* Navigation en cube : pendant la rotation, chaque face est opaque, sans barre de défilement ni changement de couche visible */
+.psp-cube-anim > div { overflow: hidden !important; will-change: transform; }
+/* Les barres fixes et les flous forment des calques à part qui ignorent backface-visibility : la face suivante
+   s'apercevait avant son tour. Pendant la rotation (page en haut), les remettre à plat ne change rien à la mise en page. */
+.psp-cube-anim .sticky { position: relative !important; }
+.psp-cube-anim * { backdrop-filter: none !important; }
+
+/* Bandeau du haut des pages (téléphone) : s'efface avec l'en-tête, par transform seulement (aucun changement de mise en page).
+   Masqué, il n'est ni cliquable ni focalisable ; il revient sans délai, et disparaît après la glissade. */
+@media (max-width: 899px) {
+  .psp-bandeau { transition: transform 0.2s; }
+  [data-bandeau-cache] .psp-bandeau { transform: translateY(-100%); visibility: hidden; transition: transform 0.2s, visibility 0s 0.2s; }
+}
+@media (prefers-reduced-motion: reduce) { .psp-bandeau { transition: none !important; } }
+.psp-cube-anim .psp-bandeau { transition: none !important; }
+/* Barre de défilement des pages : la rotation du cube la retire puis la remet. Téléphone : jamais visible ; PC : place toujours réservée.
+   Ainsi la largeur du contenu ne change pas. */
+@media (max-width: 899px) {
+  main > div { scrollbar-width: none; }
+  main > div::-webkit-scrollbar { display: none; }
+  /* Bandeau opaque et sans flou, identique pendant et après la rotation */
+  .psp-bandeau { background-color: #09090b !important; backdrop-filter: none !important; }
+  /* Titre de l'en-tête : seul élément qui change d'une page à l'autre */
+  .psp-titre { animation: psp-fade 0.12s ease-out; }
+}
+@media (min-width: 900px) { main > div { scrollbar-gutter: stable; } }
+@media (prefers-reduced-motion: reduce) { .psp-titre { animation: none; } }
+/* Bandeau d'actions des onglets */
+.psp-tabmenu { animation: psp-up 0.15s ease-out; }
+@media (prefers-reduced-motion: reduce) { .psp-tabmenu { animation: none; } }
+/* Rangée de pastilles qui défile au doigt, sans barre de défilement visible */
+.psp-defile { scrollbar-width: none; }
+.psp-defile::-webkit-scrollbar { display: none; }
+
+/* Carrousel d'affiches (téléphone) : léger fondu du bord droit tant qu'il reste des cartes. */
+@media (max-width: 899px) {
+  .psp-fondu[data-more] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+}
+
+/* Barre d'activité commune : un segment orange qui va et vient ; immobile si l'utilisateur limite les animations. */
+@keyframes psp-activite { from { left: -33%; } to { left: 100%; } }
+.psp-activite { animation: psp-activite 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .psp-activite { animation: none; left: 0; width: 100%; opacity: .7; } }
+
+/* Étiquette « Nouvelle » / « +N épisodes » après un scan : apparition douce. */
+@keyframes psp-neuf { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.psp-neuf { animation: psp-neuf .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .psp-neuf { animation: none; } }
+
+/* Téléphone en paysage : en-tête et bandeaux de page plus compacts, pour laisser la place au contenu. */
+@media (max-width: 899px) and (max-height: 500px) {
+  .psp-hdr { padding-top: 2px !important; padding-bottom: 2px !important; }
+  .psp-bandeau { padding-top: 4px !important; padding-bottom: 4px !important; margin-bottom: 4px !important; }
+}

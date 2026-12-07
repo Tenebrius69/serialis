@@ -1,0 +1,44 @@
+{
+  "routes": {
+    "/api/library": {
+      "sha256": "ecc4e0fa7b617d9ddf4a5e566131c3cfc33069f4ddb1a4040d5f3ac689e2c691",
+      "elements": 1100
+    },
+    "/api/library/identification": {
+      "sha256": "d97ab8d9b95541b03433a82c76d460b38266836414eaf4d825360028e061a8d7",
+      "elements": 86
+    },
+    "/api/library/audit/last": {
+      "sha256": "18a0acb54071bef8e165dac4e18b5de799f23e94a6597588250cba056979767d",
+      "elements": 1100
+    },
+    "/api/library/1100/identification": {
+      "sha256": "fd56ff34b1341cc4f9f674f55e8fc179cb9db2358882e59209f4d364512c2d2a",
+      "elements": 2
+    },
+    "/api/library/1100/audit-data": {
+      "sha256": "468937bfa12b12b8e754a6bac5b555dea8018ceabe958638e07bc202d8b75a97",
+      "elements": 3
+    },
+    "/api/library/1099/identification": {
+      "sha256": "3c54450b11b8cf773818ea06acceb05e2912c836ac74c8be4b2e0f8fe89cf467",
+      "elements": 2
+    },
+    "/api/library/1099/audit-data": {
+      "sha256": "38afa6dc72a2b4591a01d4de649d1f79fc4beb13ebd64e23f6863d0dce56f53d",
+      "elements": 3
+    },
+    "/api/plex/status": {
+      "sha256": "17d9f7d14b9f4b0ef82e2614f6050f2b7e0e0f18a422c588c57a0d5a9bf23dae",
+      "elements": 0
+    },
+    "/api/sources": {
+      "sha256": "29e7ba7715ae189c1ec6d2d40e99648d9ed38adbcdc3ef705d04dbffc1826bea",
+      "elements": 16
+    },
+    "/api/settings": {
+      "sha256": "4fb398ba38863eb3b54d590d4b47f11fe33cc5d2d47cb81870007b8d1907db5a",
+      "elements": 0
+    }
+  }
+}

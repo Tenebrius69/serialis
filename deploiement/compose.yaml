@@ -1,0 +1,65 @@
+# Sérialis : premier démarrage en réseau local, sans aucune variable obligatoire.
+#   cd deploiement && docker compose up -d && docker compose logs
+# Ouvrez ensuite http://adresse-ip-de-la-machine:3000, saisissez le code d'installation affiché dans les journaux,
+# créez le mot de passe puis connectez votre compte Plex. Réglages facultatifs : copiez env.exemple en .env.
+services:
+  serialis:
+    build:
+      context: ../app
+      dockerfile: Dockerfile
+      args:
+        SERIALIS_VERSION: ${SERIALIS_VERSION:-locale}
+    image: serialis:${SERIALIS_VERSION:-locale}
+    restart: unless-stopped
+    ports:
+      # Un seul port publié. Pour n'écouter que sur la machine elle-même : PORT_HOTE=127.0.0.1:3000 dans .env
+      # ATTENTION : Docker passe outre le pare-feu de la machine (ufw, firewalld). Sur un serveur loué (VPS) ou une machine
+      # exposée à Internet, mettez PORT_HOTE=127.0.0.1:3000 et passez par le proxy HTTPS (sinon : appli sur Internet en HTTP clair).
+      - "${PORT_HOTE:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      PLEX_PLANNER_DB_PATH: /data/serialis.db
+      # Noms d'hôte acceptés en plus de localhost et des adresses IP privées (ex. « serialis.test »)
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      ALLOW_PRIVATE_IP_HOSTS: ${ALLOW_PRIVATE_IP_HOSTS:-1}
+      # Derrière un proxy HTTPS seulement (voir plus bas) : TRUST_PROXY=1 et COOKIE_SECURE=1
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      PLEX_ALLOWED_HOSTS: ${PLEX_ALLOWED_HOSTS:-}
+      PLEX_TLS_STRICT: ${PLEX_TLS_STRICT:-}
+      PLEX_CLIENT_ID: ${PLEX_CLIENT_ID:-}
+    volumes:
+      # Base, clé de chiffrement des jetons Plex (serialis.cle) et cache des affiches : à sauvegarder ensemble
+      - serialis-donnees:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 200
+    cpus: 1.0
+volumes:
+  serialis-donnees:
+
+# --- HTTPS (accès hors de chez soi) : exemple, derrière un proxy inverse ---
+# N'exposez jamais le port 3000 directement sur Internet : passez par un proxy HTTPS (Caddy, Traefik, nginx...).
+# Exemple avec Caddy dans la même pile (certificat automatique pour un nom de domaine qui pointe vers la machine) :
+#
+#   serialis:
+#     ports: !reset []              # plus de port publié : seul le proxy atteint l'appli
+#     environment:
+#       ALLOWED_HOSTS: serialis.example.com
+#       TRUST_PROXY: "1"
+#       COOKIE_SECURE: "1"
+#   caddy:
+#     image: caddy:2
+#     restart: unless-stopped
+#     ports: ["80:80", "443:443"]
+#     command: caddy reverse-proxy --from serialis.example.com --to serialis:3000
+#     volumes: ["caddy-donnees:/data"]
+#
+# (et « caddy-donnees: » sous « volumes: »). Créez le mot de passe AVANT d'ouvrir l'accès depuis Internet.

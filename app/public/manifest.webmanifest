@@ -1,0 +1,25 @@
+{
+  "name": "Sérialis",
+  "short_name": "Sérialis",
+  "description": "Le planning de vos séries : sorties à venir, bibliothèque Plex et épisodes manquants.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/#agenda",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["entertainment", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Planning", "short_name": "Planning", "url": "/#agenda" },
+    { "name": "Bibliothèque", "short_name": "Bibliothèque", "url": "/#library" },
+    { "name": "Audit", "short_name": "Audit", "url": "/#audit" }
+  ]
+}
